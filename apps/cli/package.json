@@ -1,0 +1,13 @@
+{
+  "name": "@hush/cli",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "hush": "./bin/hush"
+  },
+  "dependencies": {
+    "@noble/ciphers": "^2.5.0",
+    "@hush/shared": "workspace:*"
+  }
+}

@@ -1,0 +1,35 @@
+name: Bug
+description: Something does not work as it should.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: "Never paste a real secret, token or `.env` file here. For a security problem, follow [SECURITY.md](https://github.com/devayu/hush/blob/dev/SECURITY.md) instead."
+  - type: textarea
+    id: happened
+    attributes:
+      label: What happens
+      description: And what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How to see it
+      placeholder: |
+        1. Run `hush up` in a project with ...
+        2. ...
+    validations:
+      required: true
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where
+      options: [Dashboard, Command line, API, Install or setup, Docs]
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version and system
+      description: "`hush --version`, your system, and your browser if it is the dashboard. Say if you run your own copy."
