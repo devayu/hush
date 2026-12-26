@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { getAuthConfig } from "@/lib/auth-config";
 import { Article, Contact, Facts, Part } from "../article";
-import { countsVisits, features, operator } from "../site";
+import { countsVisits, features, operator, reportsCrashes } from "../site";
 
 export const metadata: Metadata = {
   title: "Privacy · hush",
@@ -38,6 +38,14 @@ export default async function PrivacyPage() {
                   ] as const,
                 ]
               : []),
+            ...(reportsCrashes
+              ? [
+                  [
+                    "Crashes",
+                    "When hush breaks, the kind of error and where in our code it happened. Never what you typed, a secret, a name or the address you were on.",
+                  ] as const,
+                ]
+              : []),
             ...(vercel
               ? [
                   [
@@ -55,20 +63,15 @@ export default async function PrivacyPage() {
           items={[
             [
               "netcup",
-              "Runs the hush server, this website and the dashboard in Germany, and holds the database. Secret values you open or save in the dashboard are encrypted between your browser and the hush server.",
+              "Runs the hush server, this website and the dashboard in Germany, and holds the database, the visit counts and the crash reports. Secret values you open or save in the dashboard are encrypted between your browser and the hush server.",
             ],
             ["Railway", "Holds encrypted backups."],
             ...(has("kms") ? [["Google Cloud", "Holds the master key. It never receives your values."] as const] : []),
-            ...(countsVisits || vercel
+            ...(vercel
               ? [
                   [
                     "Vercel",
-                    [
-                      countsVisits && "Counts the visits to our public pages.",
-                      vercel && "If you connect your own Vercel team, hush sends the secrets of linked projects there.",
-                    ]
-                      .filter(Boolean)
-                      .join(" "),
+                    "If you connect your own Vercel team, hush sends the secrets of linked projects there.",
                   ] as const,
                 ]
               : []),

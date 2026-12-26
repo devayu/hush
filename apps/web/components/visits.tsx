@@ -1,24 +1,25 @@
 "use client";
 
-import { Analytics, type BeforeSendEvent } from "@vercel/analytics/next";
+import { usePathname } from "next/navigation";
+import { useEffect } from "react";
 import { visitUrl } from "@/lib/public-pages";
 
-function beforeSend(event: BeforeSendEvent): BeforeSendEvent | null {
-  const url = visitUrl(event.url);
-  return url ? { ...event, url } : null;
-}
+let last = "";
 
 /**
- * Counts visits with Vercel Web Analytics: no cookies, no names. Only for the layouts of public pages, never for the
- * dashboard. The addresses are fixed because `proxy.ts` has to let them through.
+ * Counts visits: no cookies, no names. Only for the layouts of public pages, never for the dashboard. It goes through
+ * our own address, so the script policy stays as strict as it is.
  */
 export function Visits() {
-  return (
-    <Analytics
-      beforeSend={beforeSend}
-      scriptSrc="/_vercel/insights/script.js"
-      viewEndpoint="/_vercel/insights/view"
-      eventEndpoint="/_vercel/insights/event"
-    />
-  );
+  const path = usePathname();
+  useEffect(() => {
+    const counted = visitUrl(new URL(path + location.search, location.origin).href);
+    if (!counted || path === last) return;
+    // Later pages were opened from here, so only the first one came from somewhere.
+    const from = !last && document.referrer ? `${new URL(document.referrer).origin}/` : "";
+    last = path;
+    const page = counted.slice(location.origin.length);
+    navigator.sendBeacon("/api/visit", JSON.stringify({ page, from: from === `${location.origin}/` ? "" : from }));
+  }, [path]);
+  return null;
 }

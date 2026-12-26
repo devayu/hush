@@ -34,11 +34,17 @@ export type Logger = {
 };
 
 type LogSink = (line: string) => void;
+type Failure = { msg: string; fields: Record<string, unknown> };
 
-export function createLogger(level: LogLevel, sink: LogSink = (l) => process.stdout.write(`${l}\n`)): Logger {
+export function createLogger(
+  level: LogLevel,
+  sink: LogSink = (l) => process.stdout.write(`${l}\n`),
+  onError?: (failure: Failure) => void,
+): Logger {
   const emit = (lvl: LogLevel, msg: string, fields?: Record<string, unknown>) => {
     if (ORDER[lvl] < ORDER[level]) return;
     const safe = fields ? (redact(fields) as Record<string, unknown>) : {};
+    if (lvl === "error") onError?.({ msg, fields: safe });
     sink(JSON.stringify({ ts: new Date().toISOString(), level: lvl, msg, ...safe }));
   };
   return {

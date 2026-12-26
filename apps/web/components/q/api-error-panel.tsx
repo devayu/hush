@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useTransition } from "react";
 import { Button } from "@/components/ui/button";
+import { crashed } from "@/lib/crashed";
 import { BlockLoader } from "./block-loader";
 import { useHealth } from "./health-provider";
 import { PixelHeading } from "./pixel-heading";
@@ -23,11 +24,13 @@ const READINGS = {
  * Route-segment error inside the shell, never a white screen. Reads health, not
  * the error message: a degraded API (key check failed) shows the `locked` reading.
  */
-export function ApiErrorPanel({ reset }: { reset: () => void }) {
+export function ApiErrorPanel({ error, reset }: { error: Error; reset: () => void }) {
   const router = useRouter();
   const { recheck, status } = useHealth();
   const reading = READINGS[status === "degraded" ? "locked" : "unreachable"];
   const [pending, startTransition] = useTransition();
+
+  useEffect(() => crashed(error), [error]);
 
   // A failed load counts as a failed action: check health right away.
   useEffect(() => {
