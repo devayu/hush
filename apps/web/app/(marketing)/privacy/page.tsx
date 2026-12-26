@@ -53,24 +53,31 @@ export default async function PrivacyPage() {
       <Part title="Who else handles it" note="hush runs on these companies' services.">
         <Facts
           items={[
-            ["Railway", "Runs the hush server and holds the database and the encrypted backups."],
-            ...(has("kms") ? [["Google Cloud", "Holds the master key. It never receives your values."] as const] : []),
             [
-              "Vercel",
-              `Serves this website and the dashboard. Requests pass through it. Secret values you open or save there are encrypted between your browser and the hush server.${
-                countsVisits ? " It also counts the visits to our public pages." : ""
-              }${
-                vercel
-                  ? " If you connect your own Vercel team, hush also sends the secrets of linked projects there."
-                  : ""
-              }`,
+              "netcup",
+              "Runs the hush server, this website and the dashboard in Germany, and holds the database. Secret values you open or save in the dashboard are encrypted between your browser and the hush server.",
             ],
+            ["Railway", "Holds encrypted backups."],
+            ...(has("kms") ? [["Google Cloud", "Holds the master key. It never receives your values."] as const] : []),
+            ...(countsVisits || vercel
+              ? [
+                  [
+                    "Vercel",
+                    [
+                      countsVisits && "Counts the visits to our public pages.",
+                      vercel && "If you connect your own Vercel team, hush sends the secrets of linked projects there.",
+                    ]
+                      .filter(Boolean)
+                      .join(" "),
+                  ] as const,
+                ]
+              : []),
             ["Resend", "Delivers our emails. It sees your address and the message, never a secret value."],
             [
               "Cloudflare",
               has("accountLimits")
-                ? "Answers the lookup that turns our web address into a server. On the sign-up page it also checks for bots, using your IP address and details of your browser."
-                : "Answers the lookup that turns our web address into a server.",
+                ? "Holds a second set of encrypted backups and answers the lookup that turns our web address into a server. On the sign-up page it also checks for bots, using your IP address and details of your browser."
+                : "Holds a second set of encrypted backups and answers the lookup that turns our web address into a server.",
             ],
             ["Fontshare", "Serves one of our fonts, so your browser sends it your IP address when a page loads."],
             ["GitHub", "Only if you choose to sign in with it."],
