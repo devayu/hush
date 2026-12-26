@@ -126,3 +126,15 @@ describe("logging & redaction", () => {
     expect(lines[0]).toContain("[truncated]");
   });
 });
+
+test("an error reaches the crash reporter redacted, other levels do not", () => {
+  const failures: unknown[] = [];
+  const log = createLogger(
+    "info",
+    () => {},
+    (failure) => failures.push(failure),
+  );
+  log.warn("almost", { err: "x" });
+  log.error("unhandled", { err: "TypeError", token: "hush_secret" });
+  expect(failures).toEqual([{ msg: "unhandled", fields: { err: "TypeError", token: "[redacted]" } }]);
+});

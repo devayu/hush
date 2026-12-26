@@ -1,3 +1,4 @@
+import { createCrashReporter } from "@hush/shared";
 import { createApp } from "./app";
 import { createAuth } from "./auth/better-auth";
 import { scheduleBackups } from "./backup";
@@ -26,7 +27,12 @@ function boot() {
     }
     throw e;
   }
-  const log = createLogger(config.logLevel);
+  const report = createCrashReporter(process.env.HUSH_ERRORS_DSN, new URL(config.uiOrigin).host);
+  const log = createLogger(config.logLevel, undefined, ({ msg, fields }) => {
+    // Only these three fields: the others can name an environment or a request.
+    const kind = [fields.err, fields.reason].find((name) => typeof name === "string") ?? msg;
+    void report({ kind: String(kind), where: `api ${msg}`, at: Array.isArray(fields.at) ? fields.at : [] });
+  });
   const db = createDb(config.dbPath, process.env.NODE_ENV === "production");
   runMigrations(db);
   const auth = createAuth(db, config, createMailer(config, log));

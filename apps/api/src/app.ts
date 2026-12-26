@@ -1,4 +1,4 @@
-import { LIMITS, type SealKeyResponse } from "@hush/shared";
+import { LIMITS, placesIn, type SealKeyResponse } from "@hush/shared";
 import { Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { AUTH_ROUTES, type Auth } from "./auth/better-auth";
@@ -220,7 +220,7 @@ export function createApp({
       log.error("kek_unavailable", { reqId: c.get("requestId"), reason: err.reason });
       return errorResponse(c, 503, "kek_unavailable", "hush can't reach its key service. Try again in a minute.");
     }
-    log.error("unhandled", { reqId: c.get("requestId"), err: err.name });
+    log.error("unhandled", { reqId: c.get("requestId"), err: err.name, at: placesIn(err.stack) });
     return errorResponse(c, 500, "internal", "Something went wrong.");
   });
 

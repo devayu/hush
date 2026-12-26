@@ -13,10 +13,11 @@ export const contact = "hello@offspace.studio";
  */
 export const sourceUrl: string | null = "https://github.com/devayu/hush";
 
-export const updated = "24 December 2026";
+export const updated = "26 December 2026";
 
-/** Whether visits to the public pages are counted. Only the live site on Vercel does; other copies count nothing. */
-export const countsVisits = process.env.VERCEL_ENV === "production";
+/** Whether visits to the public pages are counted, and crashes reported. A copy without these settings does neither. */
+export const countsVisits = Boolean(process.env.HUSH_VISITS_URL && process.env.HUSH_VISITS_SITE);
+export const reportsCrashes = Boolean(process.env.HUSH_ERRORS_DSN);
 
 /** What has shipped. Turn one on in the same commit that ships it: the text is already written. */
 const live = {

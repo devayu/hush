@@ -39,6 +39,6 @@ function route(request: NextRequest, headers: Headers): NextResponse {
 
 export const config = {
   matcher: [
-    "/((?!api/auth|api/health|_vercel/|_next/static|_next/image|icon.svg|favicon.ico|apple-touch-icon.png|fonts/|email/|cli/|opengraph-image).*)",
+    "/((?!api/auth|api/health|api/visit|api/crash|_next/static|_next/image|icon.svg|favicon.ico|apple-touch-icon.png|fonts/|email/|cli/|opengraph-image).*)",
   ],
 };
